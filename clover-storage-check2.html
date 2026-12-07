@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Clover — Storage Check</title>
+<style>
+:root{color-scheme:dark;--bg:#100e18;--panel:#1b1727;--text:#f3edf8;--muted:#b9aec8;--accent:#c6a6ff;--ok:#8fe0b0;--warn:#ffd18a}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 48px;background:linear-gradient(145deg,#100e18,#21172c);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:700px;margin:auto}h1{font-size:26px;margin:0 0 8px}p{color:var(--muted);line-height:1.5}.panel{background:var(--panel);border:1px solid #443654;border-radius:16px;padding:16px;margin:14px 0}.row{padding:12px 0;border-bottom:1px solid #40364b}.row:last-child{border:0}.name{font-weight:700}.value{display:block;margin-top:5px;color:var(--muted);overflow-wrap:anywhere}.good{color:var(--ok)}.warn{color:var(--warn)}button{background:var(--accent);color:#1a1025;border:0;border-radius:12px;padding:13px 16px;font-weight:700;font-size:16px;width:100%}code{overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h1>Project Clover — Storage Check</h1>
+<p>This makes a tiny temporary test database with a unique name, writes and reads one test value, then attempts to delete only that test database. It does not open or change your Clover app data, characters, chats, or backups. Nothing is uploaded.</p>
+<div class="panel">
+<div id="summary">Ready to test.</div>
+<div id="results"></div>
+</div>
+<button id="run">Run storage test</button>
+<p><small>Keep this page open until the results appear. You can send a screenshot of the results to ChatGPT.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function add(name,value,cls=""){const d=document.createElement("div");d.className="row";const n=document.createElement("div");n.className="name";n.textContent=name;const v=document.createElement("div");v.className="value "+cls;v.textContent=value;d.append(n,v);$("results").append(d)}
+function err(e){return (e&&e.name?e.name+": ":"")+(e&&e.message?e.message:String(e||"Unknown error"))}
+async function run(){
+ $("results").replaceChildren();$("summary").textContent="Running tests…";
+ add("Page context",location.protocol+" "+location.origin);
+ add("Private browsing cannot be reliably detected","If you are in a Private tab, repeat in a regular Safari tab.");
+ add("IndexedDB API",("indexedDB" in window)?"Present":"Missing",("indexedDB" in window)?"good":"warn");
+ add("Local storage API",("localStorage" in window)?"Present":"Missing",("localStorage" in window)?"good":"warn");
+ if(!("indexedDB" in window)){ $("summary").textContent="IndexedDB is not exposed in this page context.";return; }
+ const dbName="clover-diagnostic-only-"+Date.now();
+ let db;
+ try{
+  db=await new Promise((resolve,reject)=>{
+   let req;
+   try{req=indexedDB.open(dbName,1)}catch(e){reject(e);return}
+   req.onupgradeneeded=()=>{try{req.result.createObjectStore("probe")}catch(e){reject(e)}};
+   req.onsuccess=()=>resolve(req.result);
+   req.onerror=()=>reject(req.error||new Error("Database open request failed"));
+   req.onblocked=()=>reject(new Error("Database open was blocked"));
+  });
+  add("Open temporary database","Success","good");
+ }catch(e){add("Open temporary database",err(e),"warn");$("summary").textContent="The browser could not open a temporary IndexedDB database. Send these exact results.";return}
+ try{
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction("probe","readwrite");
+   tx.objectStore("probe").put("clover-test-value","test-key");
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Write transaction failed"));tx.onabort=()=>reject(tx.error||new Error("Write transaction aborted"));
+  });
+  add("Write test value","Success","good");
+ }catch(e){add("Write test value",err(e),"warn")}
+ try{
+  const value=await new Promise((resolve,reject)=>{
+   const tx=db.transaction("probe","readonly");const req=tx.objectStore("probe").get("test-key");
+   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("Read request failed"));
+  });
+  add("Read test value",value==="clover-test-value"?"Success":"Unexpected value",value==="clover-test-value"?"good":"warn");
+ }catch(e){add("Read test value",err(e),"warn")}
+ try{db.close()}catch(e){}
+ try{
+  await new Promise((resolve,reject)=>{
+   const req=indexedDB.deleteDatabase(dbName);req.onsuccess=resolve;req.onerror=()=>reject(req.error||new Error("Cleanup failed"));req.onblocked=()=>reject(new Error("Cleanup was blocked"));
+  });
+  add("Delete temporary test database","Success","good");
+ }catch(e){add("Delete temporary test database",err(e),"warn")}
+ let persist="Not available";
+ try{if(navigator.storage&&navigator.storage.persisted)persist=(await navigator.storage.persisted())?"Granted":"Not granted"}catch(e){persist=err(e)}
+ add("Persistent storage permission",persist,persist==="Granted"?"good":"warn");
+ $("summary").textContent="Test complete. Please send a screenshot of all results.";
+}
+$("run").addEventListener("click",run);
+</script></body></html>
