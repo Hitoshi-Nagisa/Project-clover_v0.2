@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15111a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<title>Clover — Private Roleplay Studio</title>
+</head>
+<body>
+<header class="topbar">
+  <div><div class="brand">clover<span>✦</span></div><div class="subbrand">PRIVATE ROLEPLAY STUDIO</div></div>
+  <button id="settingsBtn" class="iconbtn" aria-label="Settings">⚙</button>
+</header>
+<main>
+<section id="home" class="view active">
+  <div class="hero"><div class="eyebrow">YOUR STORIES, YOUR SPACE</div><h1>Welcome to your<br><em>own little universe.</em></h1><p>Your characters. Your memories. Your private stories.</p></div>
+  <div class="stats"><div><strong id="characterCount">0</strong><span>Characters</span></div><div><strong id="personaCount">0</strong><span>Personas</span></div><div><strong id="chatCount">0</strong><span>Stories</span></div></div>
+  <div class="sectionhead"><h2>Continue a story</h2><button class="textbtn" data-go="chats">See all</button></div><div id="recentChats" class="stack"></div>
+  <div class="sectionhead"><h2>Your characters</h2><button class="textbtn" data-go="characters">Library</button></div><div id="homeCharacters" class="characterstrip"></div>
+  <button class="primary wide" data-action="new-chat">＋ Start a roleplay</button>
+</section>
+<section id="characters" class="view">
+  <div class="pagehead"><div><div class="eyebrow">CAST & CREATION</div><h1>Characters</h1></div><button class="primary" id="addCharacter">＋ New</button></div>
+  <p class="muted">Build a cast with distinct personalities, histories and memories.</p><div id="characterList" class="gridcards"></div>
+  <div class="importrow"><button class="secondary" id="importCharacter">Import character JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+</section>
+<section id="personas" class="view">
+  <div class="pagehead"><div><div class="eyebrow">YOUR ROLEPLAY IDENTITIES</div><h1>Personas</h1></div><button class="primary" id="addPersona">＋ New</button></div>
+  <p class="muted">Switch between identities for different stories.</p><div id="personaList" class="gridcards"></div>
+</section>
+<section id="chats" class="view">
+  <div class="pagehead"><div><div class="eyebrow">YOUR STORY ARCHIVE</div><h1>Conversations</h1></div><button class="primary" data-action="new-chat">＋ New</button></div><div id="chatList" class="stack"></div>
+</section>
+<section id="models" class="view">
+  <div class="eyebrow">ON-DEVICE INFERENCE</div><h1>AI Models</h1>
+  <div class="notice"><strong>Local AI integration is the next technical milestone.</strong><p>This version does not yet generate AI replies. It never sends your roleplay messages to an AI server.</p></div>
+  <div class="panel"><label for="modelChoice">Preferred model (planned)</label><select id="modelChoice"><option>Small local model — compatibility test</option><option>Medium local model — roleplay experiment</option><option>Custom supported model</option></select><p class="tiny muted">This is a preference placeholder, not a model download or activation.</p></div>
+  <div class="panel"><h3>Privacy status</h3><p class="muted">Profiles, memories and conversations are stored in this browser on this device. Export backups regularly. Clearing Safari website data can erase them.</p></div>
+</section>
+<section id="editor" class="view">
+  <div class="pagehead"><div><div class="eyebrow" id="editorEyebrow">CREATION</div><h1 id="editorTitle">New character</h1></div><button class="textbtn" data-go="characters">Cancel</button></div>
+  <form id="profileForm" class="formpanel">
+    <label>Display name<input id="fName" required maxlength="80" placeholder="e.g. Sapphire"></label>
+    <label>Short description<input id="fTagline" maxlength="180" placeholder="A brief introduction"></label>
+    <label>Avatar<input id="fAvatar" type="file" accept="image/*"></label><div id="avatarPreview" class="avatar-preview">✦</div>
+    <label>Personality<textarea id="fPersonality" rows="3" placeholder="Temperament, traits, habits..."></textarea></label>
+    <label>Appearance<textarea id="fAppearance" rows="3" placeholder="Physical description, clothing, distinguishing details..."></textarea></label>
+    <label>Backstory<textarea id="fBackstory" rows="4" placeholder="History, relationships and important context..."></textarea></label>
+    <label id="speechField">Speech style<textarea id="fSpeech" rows="2" placeholder="Vocabulary, tone, mannerisms..."></textarea></label>
+    <label id="scenarioField">Scenario<textarea id="fScenario" rows="3" placeholder="The setting and current situation..."></textarea></label>
+    <label id="greetingField">First message<textarea id="fGreeting" rows="3" placeholder="The opening message..."></textarea></label>
+    <label id="exampleField">Example dialogue<textarea id="fExample" rows="3" placeholder="Optional sample dialogue..."></textarea></label>
+    <div class="memory-editor">
+      <div class="eyebrow">CHARACTER MEMORY</div><h3>Memory preferences</h3>
+      <p class="muted tiny">These settings belong to this character. Automatic summaries will become active when local AI is integrated.</p>
+      <label>Memory mode<select id="fMemoryMode"><option value="both">Automatic + manual</option><option value="manual">Manual only</option><option value="automatic">Automatic only</option><option value="off">Memory off</option></select></label>
+      <label>Automatic memory instructions<textarea id="fMemoryInstructions" rows="2" placeholder="e.g. Prioritize relationship changes, promises and unresolved conflicts."></textarea></label>
+      <label>Manual memories<textarea id="fManualMemory" rows="5" placeholder="One memory per line. Example: Sapphire is his childhood friend."></textarea></label>
+      <label>Current story summary<textarea id="fAutoMemory" rows="4" placeholder="Automatic summary will be generated here in a future version. You can edit it manually for now."></textarea></label>
+      <p class="tiny muted">Manual memories and summaries are stored locally. No AI-generated summaries are claimed in this prototype.</p>
+    </div>
+    <div class="buttonrow"><button type="submit" class="primary">Save character</button><button type="button" class="secondary" id="deleteProfile">Delete</button></div>
+  </form>
+</section>
+<section id="memory" class="view">
+  <div class="pagehead"><div><div class="eyebrow">STORY CONTINUITY</div><h1>Memory Library</h1></div></div>
+  <p class="muted">Review and manage what each character should remember. Memories are kept separate by character.</p>
+  <div id="memoryLibrary" class="stack"></div>
+</section>
+<section id="chatroom" class="view chatview">
+  <div class="chathead"><button class="iconbtn" id="backChats">‹</button><div><strong id="chatTitle">New story</strong><small id="chatSubtitle">Local conversation</small></div><button class="iconbtn" id="chatOptions">•••</button></div>
+  <div id="chatMemoryStrip" class="memory-strip"></div><div id="chatMessages" class="messages"></div>
+  <div class="ai-notice">Prototype mode: messages save locally; AI generation is not connected yet.</div>
+  <form id="messageForm" class="composer"><textarea id="messageInput" rows="1" placeholder="Write your scene..." required></textarea><button class="sendbtn" aria-label="Send">➤</button></form>
+</section>
+<section id="settings" class="view">
+  <div class="eyebrow">PREFERENCES & BACKUPS</div><h1>Settings</h1>
+  <div class="panel"><h3>Data backup</h3><p class="muted">Export all Clover data as a JSON backup. Keep a copy somewhere safe.</p><button id="exportAll" class="secondary wide">Export all data</button><button id="restoreAll" class="secondary wide">Restore backup</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div>
+  <div class="panel"><h3>Storage</h3><p id="storageInfo" class="muted">Data is stored locally in this browser.</p><button id="clearData" class="danger wide">Erase all local data</button></div>
+  <p class="tiny muted">Clover v0.2 · local-first · no account required</p>
+</section>
+</main>
+<nav class="tabbar">
+  <button class="tab active" data-go="home"><span>⌂</span>Home</button><button class="tab" data-go="characters"><span>♙</span>Characters</button><button class="tab" data-go="personas"><span>◉</span>Personas</button><button class="tab" data-go="chats"><span>☷</span>Chats</button><button class="tab" data-go="memory"><span>❖</span>Memory</button><button class="tab" data-go="models"><span>✧</span>Models</button>
+</nav>
+<dialog id="newChatDialog"><form method="dialog" id="newChatForm"><div class="eyebrow">NEW STORY</div><h2>Set the scene</h2>
+<label>Story title<input id="newChatName" placeholder="A new beginning"></label>
+<label>Choose characters<select id="newChatCharacters" multiple size="4"></select><small class="muted">Select one or more characters for group roleplay.</small></label>
+<label>Your persona<select id="newChatPersona"></select></label>
+<div class="buttonrow"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="createChat" value="default">Create story</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>

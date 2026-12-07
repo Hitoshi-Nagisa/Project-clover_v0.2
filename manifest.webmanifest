@@ -1,0 +1,9 @@
+{
+  "name": "Clover \u2014 Private Roleplay Studio",
+  "short_name": "Clover",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111016",
+  "theme_color": "#15111a",
+  "description": "A private, local-first character and roleplay library."
+}
