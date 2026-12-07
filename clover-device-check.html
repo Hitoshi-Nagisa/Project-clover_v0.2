@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17131f"><title>Project Clover · Device Check</title>
+<style>
+:root{color-scheme:dark;--bg:#100e16;--panel:#1b1724;--line:#393044;--text:#f4edf9;--muted:#b9adc6;--accent:#c6a7e8;--ok:#9fdfb0;--warn:#f2ce86;--bad:#f0a0a0}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#2a2037,var(--bg) 55%);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:24px 16px 48px}.wrap{max-width:720px;margin:auto}h1{font-size:27px;margin:0 0 6px}p{color:var(--muted)}.sub{margin-top:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin:16px 0}.row{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line);padding:12px 0}.row:last-child{border:0;padding-bottom:0}.row:first-child{padding-top:0}.name{font-weight:650;flex:1}.value{font-size:14px;text-align:right;max-width:55%;overflow-wrap:anywhere}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}button{background:var(--accent);color:#21172c;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;width:100%;margin-top:10px}small{color:var(--muted)}.note{font-size:14px}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:12px;color:var(--muted)}#summary{font-weight:650}.footer{font-size:12px;color:var(--muted);margin-top:20px}
+</style></head><body><main class="wrap">
+<h1>Project Clover · Device Check</h1><p class="sub">A quick, local compatibility check for this iPad. Nothing is uploaded or sent anywhere.</p>
+<div class="panel"><div class="pill">V2 compatibility diagnostic</div><p id="summary">Checking your browser…</p><div id="results" aria-live="polite"></div><button id="run">Run checks again</button></div>
+<div class="panel"><strong>What this can and cannot tell us</strong><p class="note">This checks browser features needed by possible local-AI engines. It does not download a model, measure actual available RAM, guarantee that a model will run, or send data to a server. A successful WebGPU check is encouraging, but we will still start with a small model and test stability.</p></div>
+<div class="panel"><strong>Important</strong><p class="note">Run this in normal Safari or the Project Clover Home Screen app—not Private Browsing. Keep your existing JSON backup. Do not change Safari experimental settings based on this test.</p></div>
+<p class="footer">Project Clover diagnostic · runs entirely in this page</p>
+</main><script>
+const $=id=>document.getElementById(id);
+function add(name,value,cls=''){const r=document.createElement('div');r.className='row';const n=document.createElement('div');n.className='name';n.textContent=name;const v=document.createElement('div');v.className='value '+cls;v.textContent=value;r.append(n,v);$('results').append(r)}
+async function run(){ $('results').replaceChildren();$('summary').textContent='Running checks…';let gpu='Not available';let gpuClass='bad';if('gpu' in navigator){try{const a=await navigator.gpu.requestAdapter();if(a){const d=await a.requestDevice();gpu='Available — adapter and device initialized';gpuClass='ok';d.destroy()}else{gpu='API present, but no compatible adapter was returned';gpuClass='warn'}}catch(e){gpu='Present, but initialization failed ('+(e&&e.name?e.name:'error')+')';gpuClass='warn'}}
+add('WebGPU (local AI acceleration)',gpu,gpuClass);
+add('WebAssembly (CPU inference support)',typeof WebAssembly==='object'?'Available':'Not available',typeof WebAssembly==='object'?'ok':'bad');
+let idb='Not available';try{if('indexedDB'in window){await new Promise((resolve,reject)=>{const q=indexedDB.open('clover-diagnostic-check',1);q.onupgradeneeded=()=>q.createObjectStore('test');q.onsuccess=()=>{q.result.close();indexedDB.deleteDatabase('clover-diagnostic-check');resolve()};q.onerror=()=>reject(q.error)});idb='Available';}}catch(e){idb='Could not open a test database'}add('IndexedDB (model/chat storage)',idb,idb==='Available'?'ok':'warn');
+let storage='Estimate unavailable';if(navigator.storage&&navigator.storage.estimate){try{const s=await navigator.storage.estimate();const used=s.usage==null?'unknown':(s.usage/1048576).toFixed(1)+' MB used';const quota=s.quota==null?'unknown':(s.quota/1073741824).toFixed(2)+' GB estimated quota';storage=used+' · '+quota}catch(e){}}add('Browser storage estimate',storage,'');
+let persist='Not supported';if(navigator.storage&&navigator.storage.persist){try{persist=(await navigator.storage.persisted())?'Already persistent':'Supported; not currently persistent'}catch(e){persist='Could not determine'}}add('Persistent browser storage',persist,persist==='Already persistent'?'ok':'warn');
+add('Service worker',('serviceWorker'in navigator)?'Supported':'Not supported',('serviceWorker'in navigator)?'ok':'warn');
+add('Browser',navigator.userAgent,'');
+const pass=gpuClass==='ok';$('summary').textContent=pass?'Good news: WebGPU initialized on this device. Next we can evaluate a small local model.':'The device check did not confirm WebGPU. We can still investigate a CPU/WASM fallback, but local AI may be slower.';
+}
+$('run').addEventListener('click',run);run();
+</script></body></html>
